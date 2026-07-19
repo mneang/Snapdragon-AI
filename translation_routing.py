@@ -2,8 +2,22 @@
 from translation_engine import translate_text
 
 # Define the list of available translation model keys.
-# (Ensure these keys match those used in your translation_engine.py.)
-AVAILABLE_MODEL_KEYS = ["ja-en", "en-zh", "zh-en", "ko-en", "en-ko"]
+# These correspond to ONNX models exported in the models/ directory.
+# Note: en-ja is excluded because the Helsinki-NLP/opus-mt-en-ja ONNX export
+# is not available; en->ja translations use the M2M100 fallback instead.
+AVAILABLE_MODEL_KEYS = [
+    "ja-en",
+    "en-zh",
+    "zh-en",
+    "ko-en",
+    "en-ko",
+    "ja-ko",
+    "ko-ja",
+    "ja-zh",
+    "zh-ja",
+    "ko-zh",
+    "zh-ko",
+]
 
 def get_translation_path(source_lang, target_lang):
     """

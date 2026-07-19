@@ -273,22 +273,21 @@ def augment_input(text, model_name):
 # Validity Checks for Output
 # ------------------------------
 
-def is_valid_chinese(text, threshold=0.9):
-    cleaned = re.sub(r"[^\u4e00-\ud7a3]", "", text)
+def is_valid_chinese(text, threshold=0.7):
+    cleaned = re.sub(r"[^\u4e00-\u9fff]", "", text)
     if not text.strip():
         return False
-    return len(cleaned) / len(text.strip()) >= threshold
+    stripped = re.sub(r"\s+", "", text)
+    if not stripped:
+        return False
+    return len(cleaned) / len(stripped) >= threshold
 
 def is_valid_english(text, threshold=0.7):
     cleaned = re.sub(r"\s+", "", text)
     if not cleaned:
         return False
-    alpha_count = sum(1 for c in cleaned if c.isalpha())
-    return (alpha_count / len(cleaned)) >= threshold
-
-def postprocess_translation(text):
-    text = re.sub(r'([\.\!\?]){2,}$', r'\1', text)
-    return text
+    ascii_alpha_count = sum(1 for c in cleaned if c.isascii() and c.isalpha())
+    return (ascii_alpha_count / len(cleaned)) >= threshold
 
 def remove_repeated_tail(text):
     sentences = re.split(r'(?<=[\.\!\?])\s+', text)
@@ -340,9 +339,9 @@ def fallback_en_to_ko(text):
         return result
     else:
         print("⚠️ Direct en-ko translation via M2M100 did not produce Korean characters.")
-        print("🔄 Fallback: Using MarianMTModel generate() for en→ko translation via reverse fallback.")
-        pt_model = MarianMTModel.from_pretrained("Helsinki-NLP/opus-mt-ko-en")
-        tokenizer = MarianTokenizer.from_pretrained("Helsinki-NLP/opus-mt-ko-en")
+        print("🔄 Fallback: Using MarianMTModel generate() for en→ko translation.")
+        pt_model = MarianMTModel.from_pretrained("Helsinki-NLP/opus-mt-en-ko")
+        tokenizer = MarianTokenizer.from_pretrained("Helsinki-NLP/opus-mt-en-ko")
         inputs = tokenizer(text, return_tensors="pt", padding=True, truncation=True)
         outputs = pt_model.generate(**inputs, max_length=300, do_sample=True, top_p=0.95, temperature=0.8)
         fallback_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
@@ -499,25 +498,6 @@ def translate_text(text, model_name, max_length=50):
 
     return translated_text
 
-
-def deduplicate_similar_sentences(text, threshold=0.6):
-    sentences = re.split(r'(?<=[\.\!\?])\s+', text)
-    kept = []
-    for s in sentences:
-        if len(s.split()) < 4:
-            continue
-        s_words = set(s.lower().split())
-        duplicate = False
-        for prev in kept:
-            prev_words = set(prev.lower().split())
-            if prev_words:
-                jaccard = len(s_words & prev_words) / len(s_words | prev_words)
-                if jaccard >= threshold:
-                    duplicate = True
-                    break
-        if not duplicate:
-            kept.append(s)
-    return " ".join(kept)
 
 # ------------------------------
 # Export

@@ -258,7 +258,7 @@ if st.button("▶️ Translate"):
                 else:
                     st.write("Translation path:", translation_path)
                     if len(translation_path) == 1:
-                        sentences = re.split(r'(?<=[\\.\\!\\?])\\s+', transcription_text)
+                        sentences = re.split(r'(?<=[.!?])\s+', transcription_text)
                         if len(sentences) > 1:
                             st.write("Multi-sentence input detected. Processing in batch...")
                             with ThreadPoolExecutor() as executor:
@@ -305,7 +305,7 @@ if st.button("▶️ Translate"):
         
         gc.collect()
         
-        sentences = re.split(r'(?<=[\\.\\!\\?])\\s+', transcription_text)
+        sentences = re.split(r'(?<=[.!?])\s+', transcription_text)
         if len(sentences) > 1:
             st.write("📊 Batch processing was enabled for multi-sentence input.")
         else:
